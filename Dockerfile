@@ -14,9 +14,11 @@ ENV PYTHONUNBUFFERED=1 \
     CHROMEDRIVER_PATH=/usr/bin/chromedriver \
     BASE_DIR=/app/dados
 
-# Chromium para Selenium headless + cron para agendamento + tzdata p/ o fuso.
-# xvfb = display virtual: rodamos o Chrome HEADED sob Xvfb (headless e
-# detectado pelo Cloudflare e faz o challenge voltar a falhar).
+# Chromium para Selenium headed + cron para agendamento + tzdata p/ o fuso.
+# xvfb + xauth = display virtual: rodamos o Chrome HEADED sob Xvfb (headless
+# e detectado pelo Cloudflare e faz o challenge voltar a falhar). xauth e
+# recommend do xvfb e NAO vem com --no-install-recommends — explicito aqui,
+# o xvfb-run requer (verificado em producao 2026-11-09).
 # fonts p/ o Chromium renderizar paginas sob o display virtual.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         chromium \
@@ -24,6 +26,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         cron \
         tzdata \
         xvfb \
+        xauth \
         fonts-liberation \
     && ln -snf "/usr/share/zoneinfo/${TZ}" /etc/localtime \
     && echo "${TZ}" > /etc/timezone \
