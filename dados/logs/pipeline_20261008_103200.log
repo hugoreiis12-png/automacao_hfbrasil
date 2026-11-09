@@ -1,0 +1,78 @@
+[2026-10-08 10:32:00] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | hfbrasil-preco v0.1.0 — Pipeline ETL
+[2026-10-08 10:32:00] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Run ID: 7702b1b3-030c-49d9-9970-6f6dfec8887c
+[2026-10-08 10:32:00] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Produtos: ['ALFACE', 'TOMATE', 'CEBOLA']
+[2026-10-08 10:32:00] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Ano: 2026 | Regiao: Todos | Periodicidade: Anual
+[2026-10-08 10:32:00] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Dry-run: False | Headless: True
+[2026-10-08 10:32:00] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ==================================================
+[2026-10-08 10:32:00] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ETAPA 1/5 — Verificacoes pre-voo
+[2026-10-08 10:32:00] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ==================================================
+[2026-10-08 10:32:00] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Iniciando verificacoes pre-voo
+[2026-10-08 10:32:00] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Verificando site: https://www.hfbrasil.org.br/br/banco-de-dados-precos-medios-dos-hortifruticolas.aspx
+[2026-10-08 10:32:01] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Site OK (HTTP 200)
+[2026-10-08 10:32:01] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Diretorio xlsx: dados\xlsx (OK)
+[2026-10-08 10:32:01] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Diretorio csv: dados\csv (OK)
+[2026-10-08 10:32:01] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Diretorio logs: dados\logs (OK)
+[2026-10-08 10:32:01] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Todas as verificacoes pre-voo passaram
+[2026-10-08 10:32:01] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ==================================================
+[2026-10-08 10:32:01] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ETAPA 2/5 — Extracao (Selenium)
+[2026-10-08 10:32:01] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ==================================================
+[2026-10-08 10:32:03] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Extraindo: ALFACE (radio value=12)
+[2026-10-08 10:32:10] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Download concluido: C:\Users\JFC\Desktop\HF_AUTOMAÇAO\0031-hfbrasil-preco-agro\dados\xlsx\ALFACE_2026.xlsx
+[2026-10-08 10:32:10] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Extraindo: TOMATE (radio value=5)
+[2026-10-08 10:32:20] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Download concluido: C:\Users\JFC\Desktop\HF_AUTOMAÇAO\0031-hfbrasil-preco-agro\dados\xlsx\TOMATE_2026.xlsx
+[2026-10-08 10:32:20] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Extraindo: CEBOLA (radio value=2)
+[2026-10-08 10:32:27] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Download concluido: C:\Users\JFC\Desktop\HF_AUTOMAÇAO\0031-hfbrasil-preco-agro\dados\xlsx\CEBOLA_2026.xlsx
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ==================================================
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ETAPA 3/5 — Transformacao (XLS → CSV)
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ==================================================
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Transformando: ALFACE_2026.xlsx
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Produto detectado: ALFACE
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Linhas brutas: 13 | Colunas: ['Produto', 'Região', 'Ano', 'Moeda', 'Unidade', 'Preço']
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Linha(s)-residuo removida: 1
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   XLSX limpo salvo: ALFACE_2026.xlsx
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   CSV original: ALFACE_2026.csv (12 linhas)
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Colunas ausentes preenchidas com default: ['dia', 'mes']
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   CSV DB: ALFACE_2026_db.csv (12 linhas)
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Transformando: TOMATE_2026.xlsx
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Produto detectado: TOMATE
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Linhas brutas: 23 | Colunas: ['Produto', 'Região', 'Ano', 'Moeda', 'Unidade', 'Preço']
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Linha(s)-residuo removida: 1
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   XLSX limpo salvo: TOMATE_2026.xlsx
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   CSV original: TOMATE_2026.csv (22 linhas)
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Colunas ausentes preenchidas com default: ['dia', 'mes']
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   CSV DB: TOMATE_2026_db.csv (22 linhas)
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Transformando: CEBOLA_2026.xlsx
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Produto detectado: CEBOLA
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Linhas brutas: 57 | Colunas: ['Produto', 'Região', 'Ano', 'Moeda', 'Unidade', 'Preço']
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Linha(s)-residuo removida: 1
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Prefixo 'Cebola' aplicado a 56 linha(s) de produto
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   XLSX limpo salvo: CEBOLA_2026.xlsx
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   CSV original: CEBOLA_2026.csv (56 linhas)
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Colunas ausentes preenchidas com default: ['dia', 'mes']
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   CSV DB: CEBOLA_2026_db.csv (56 linhas)
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ==================================================
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ETAPA 4/5 — Qualidade (gates)
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ==================================================
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Validando: ALFACE_2026_db.csv
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Qualidade OK — 12 linhas, 0 erros
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Validando: TOMATE_2026_db.csv
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Qualidade OK — 22 linhas, 0 erros
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Validando: CEBOLA_2026_db.csv
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Qualidade OK — 56 linhas, 0 erros
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Qualidade OK — todos os CSVs validados
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ==================================================
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ETAPA 5/5 — Carga no banco
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | ==================================================
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Carregando: ALFACE_2026_db.csv (ano=2026, 6 produto(s) distinto(s))
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Registros removidos: 302
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Registros inseridos: 12
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Carregando: TOMATE_2026_db.csv (ano=2026, 5 produto(s) distinto(s))
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Registros removidos: 1974
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Registros inseridos: 22
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Carregando: CEBOLA_2026_db.csv (ano=2026, 16 produto(s) distinto(s))
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Registros removidos: 481
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c |   Registros inseridos: 56
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Carga concluida: 90 registros inseridos
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Pipeline concluida com sucesso — 90 registros
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Notificacao suprimida (notificar_sucesso=False, todas etapas OK)
+[2026-10-08 10:32:30] INFO     hfbrasil.7702b1b3-030c-49d9-9970-6f6dfec8887c | Pipeline finalizada — etapas OK: 5, falhas: 0, duracao: 30.3s

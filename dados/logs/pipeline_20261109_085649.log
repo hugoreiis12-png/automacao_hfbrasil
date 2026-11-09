@@ -1,0 +1,21 @@
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | hfbrasil-preco v0.1.0 — Pipeline ETL
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | Run ID: 401acfb1-dc62-47c7-9f01-0fc846c81366
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | Produtos: ['ALFACE', 'TOMATE', 'CEBOLA']
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | Ano: 2026 | Regiao: Todos | Periodicidade: Diario
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | Dry-run: False | Headless: False
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | ==================================================
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | ETAPA 1/5 — Verificacoes pre-voo
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | ==================================================
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | Iniciando verificacoes pre-voo
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | Verificando site: https://www.hfbrasil.org.br/br/banco-de-dados-precos-medios-dos-hortifruticolas.aspx
+[2026-11-09 08:56:49] WARNING  hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 |   Site atras de Cloudflare com challenge anti-bot (HTTP 403) — prosseguindo; o Selenium resolvera o desafio. Falha real so se a extracao/timeout. Site: https://www.hfbrasil.org.br/br/banco-de-dados-precos-medios-dos-hortifruticolas.aspx
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 |   Diretorio xlsx: dados\xlsx (OK)
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 |   Diretorio csv: dados\csv (OK)
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 |   Diretorio logs: dados\logs (OK)
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | Todas as verificacoes pre-voo passaram
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | ==================================================
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | ETAPA 2/5 — Extracao (Selenium)
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | ==================================================
+[2026-11-09 08:56:49] ERROR    hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | Etapa 'extract' falhou com erro inesperado: No module named 'undetected_chromedriver'
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | Notificacao suprimida (notificar_sucesso=False, todas etapas OK)
+[2026-11-09 08:56:49] INFO     hfbrasil.401acfb1-dc62-47c7-9f01-0fc846c81366 | Pipeline finalizada — etapas OK: 1, falhas: 0, duracao: 0.2s

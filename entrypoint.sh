@@ -13,7 +13,7 @@ fi
 # O cron nao herda o ambiente do container. Exportamos as variaveis relevantes
 # para um arquivo que o job carrega (. /app/container_env.sh) antes de rodar o
 # pipeline. Valores em aspas simples para tolerar espacos/&/? (ex: SITE_URL).
-printenv | grep -E '^(PG_[A-Z0-9_]*|BASE_DIR|SITE_URL|ANO|PERIODICIDADE|HEADLESS|CANAL|CHROME_BINARY|CHROMEDRIVER_PATH|TZ|RUN_ON_START)=' \
+printenv | grep -E '^(PG_[A-Z0-9_]*|BASE_DIR|SITE_URL|ANO|PERIODICIDADE|HEADLESS|CANAL|CHROME_BINARY|CHROMEDRIVER_PATH|CHROME_PROFILE_DIR|TZ|RUN_ON_START)=' \
     | while IFS='=' read -r chave valor; do
         printf "export %s='%s'\n" "$chave" "$valor"
     done > /app/container_env.sh
@@ -25,7 +25,7 @@ echo "[entrypoint] Agendamento: toda segunda-feira 07:00 (${TZ:-UTC})."
 if [ "${RUN_ON_START:-false}" = "true" ]; then
     echo "[entrypoint] RUN_ON_START=true — executando pipeline agora..."
     . /app/container_env.sh
-    hfbrasil-preco >> /app/dados/logs/cron.log 2>&1 \
+    xvfb-run -a hfbrasil-preco >> /app/dados/logs/cron.log 2>&1 \
         || echo "[entrypoint] pipeline retornou erro (segue para o agendador)."
 fi
 

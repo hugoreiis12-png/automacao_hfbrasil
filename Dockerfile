@@ -1,7 +1,8 @@
 # ============================================================
 # hfbrasil-preco — imagem de execucao agendada (segunda 07:00 BRT)
 # Base: Python 3.12 slim (Debian bookworm)
-# Chromium + chromium-driver (apt) para Selenium headless
+# Chromium + chromium-driver (apt) para Selenium Headed sob Xvfb
+# (headless e detectado pelo Cloudflare e reprova o challenge)
 # cron para o agendamento semanal
 # ============================================================
 FROM python:3.12-slim
@@ -14,13 +15,16 @@ ENV PYTHONUNBUFFERED=1 \
     BASE_DIR=/app/dados
 
 # Chromium para Selenium headless + cron para agendamento + tzdata p/ o fuso.
-# chromium e chromium-driver vem do MESMO repo apt: versoes ja compatíveis,
-# sem download de driver em runtime (webdriver-manager fica ocioso no container).
+# xvfb = display virtual: rodamos o Chrome HEADED sob Xvfb (headless e
+# detectado pelo Cloudflare e faz o challenge voltar a falhar).
+# fonts p/ o Chromium renderizar paginas sob o display virtual.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         chromium \
         chromium-driver \
         cron \
         tzdata \
+        xvfb \
+        fonts-liberation \
     && ln -snf "/usr/share/zoneinfo/${TZ}" /etc/localtime \
     && echo "${TZ}" > /etc/timezone \
     && rm -rf /var/lib/apt/lists/*

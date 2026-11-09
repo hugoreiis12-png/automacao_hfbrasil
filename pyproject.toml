@@ -10,6 +10,13 @@ requires-python = ">=3.12"
 dependencies = [
     "selenium>=4.18.0",
     "webdriver-manager>=4.0.0",
+    # Contorno do Cloudflare challenge: uc remove os rastros de automacao do
+    # Chrome. NAO suporta oficialmente headless — no container rodar headed
+    # sob xvfb (ver crontab/entrypoint). Requer setuptools em runtime: uc
+    # importa distutils (removido do stdlib no Python 3.12) e o setuptools
+    # provendo o shim de compatibilidade.
+    "undetected-chromedriver>=3.5.5",
+    "setuptools>=68.0",
     "pandas>=2.0.0",
     "psycopg2-binary>=2.9.0",
     "pydantic>=2.0.0",

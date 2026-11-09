@@ -1,0 +1,47 @@
+[2026-10-08 10:05:53] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | hfbrasil-preco v0.1.0 — Pipeline ETL
+[2026-10-08 10:05:53] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Run ID: da5999ce-247e-4e0c-8468-9efb988f7fef
+[2026-10-08 10:05:53] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Produtos: ['CEBOLA']
+[2026-10-08 10:05:53] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Ano: 2025 | Regiao: Todos | Periodicidade: Diario
+[2026-10-08 10:05:53] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Dry-run: False | Headless: True
+[2026-10-08 10:05:53] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ==================================================
+[2026-10-08 10:05:53] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ETAPA 1/5 — Verificacoes pre-voo
+[2026-10-08 10:05:53] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ==================================================
+[2026-10-08 10:05:53] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Iniciando verificacoes pre-voo
+[2026-10-08 10:05:53] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Verificando site: https://www.hfbrasil.org.br/br/banco-de-dados-precos-medios-dos-hortifruticolas.aspx
+[2026-10-08 10:05:54] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   Site OK (HTTP 200)
+[2026-10-08 10:05:54] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   Diretorio xlsx: dados\xlsx (OK)
+[2026-10-08 10:05:54] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   Diretorio csv: dados\csv (OK)
+[2026-10-08 10:05:54] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   Diretorio logs: dados\logs (OK)
+[2026-10-08 10:05:54] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Todas as verificacoes pre-voo passaram
+[2026-10-08 10:05:54] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ==================================================
+[2026-10-08 10:05:54] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ETAPA 2/5 — Extracao (Selenium)
+[2026-10-08 10:05:54] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ==================================================
+[2026-10-08 10:06:00] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Extraindo: CEBOLA (radio value=2)
+[2026-10-08 10:06:11] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Download concluido: C:\Users\JFC\Desktop\HF_AUTOMAÇAO\0031-hfbrasil-preco-agro\dados\xlsx\CEBOLA_2025.xlsx
+[2026-10-08 10:06:13] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ==================================================
+[2026-10-08 10:06:13] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ETAPA 3/5 — Transformacao (XLS → CSV)
+[2026-10-08 10:06:13] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ==================================================
+[2026-10-08 10:06:13] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Transformando: CEBOLA_2025.xlsx
+[2026-10-08 10:06:13] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   Produto detectado: CEBOLA
+[2026-10-08 10:06:13] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   Linhas brutas: 1020 | Colunas: ['Produto', 'Região', 'Dia', 'Mês', 'Ano', 'Moeda', 'Unidade', 'Preço']
+[2026-10-08 10:06:13] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   Linha(s)-residuo removida: 1
+[2026-10-08 10:06:13] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   Prefixo 'Cebola' aplicado a 1019 linha(s) de produto
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   XLSX limpo salvo: CEBOLA_2025.xlsx
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   CSV original: CEBOLA_2025.csv (1019 linhas)
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   CSV DB: CEBOLA_2025_db.csv (1019 linhas)
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ==================================================
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ETAPA 4/5 — Qualidade (gates)
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ==================================================
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Validando: CEBOLA_2025_db.csv
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Qualidade OK — 1019 linhas, 0 erros
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Qualidade OK — todos os CSVs validados
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ==================================================
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ETAPA 5/5 — Carga no banco
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | ==================================================
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Carregando: CEBOLA_2025_db.csv (ano=2025, 22 produto(s) distinto(s))
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   Registros removidos: 1019
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef |   Registros inseridos: 1019
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Carga concluida: 1019 registros inseridos
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Pipeline concluida com sucesso — 1019 registros
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Notificacao suprimida (notificar_sucesso=False, todas etapas OK)
+[2026-10-08 10:06:14] INFO     hfbrasil.da5999ce-247e-4e0c-8468-9efb988f7fef | Pipeline finalizada — etapas OK: 5, falhas: 0, duracao: 20.7s

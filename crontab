@@ -11,4 +11,6 @@
 # onde o pip instala o console script hfbrasil-preco. Sem esta linha o job falha
 # com "hfbrasil-preco: not found". Declaramos o PATH explicitamente aqui.
 PATH=/usr/local/bin:/usr/bin:/bin
-0 7 * * 1 . /app/container_env.sh; cd /app && hfbrasil-preco >> /app/dados/logs/cron.log 2>&1
+# xvfb-run: display virtual para o Chrome HEADED (headless reprova o
+# challenge do Cloudflare). -a escolhe display livre.
+0 7 * * 1 . /app/container_env.sh; cd /app && xvfb-run -a hfbrasil-preco >> /app/dados/logs/cron.log 2>&1

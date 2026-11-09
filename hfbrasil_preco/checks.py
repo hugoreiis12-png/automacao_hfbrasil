@@ -8,7 +8,7 @@ Antes de iniciar o pipeline, garante que:
 from __future__ import annotations
 
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from hfbrasil_preco.config import Settings
@@ -23,7 +23,7 @@ def verificar(settings: Settings, ctx: RunContext) -> bool:
         True se todas passaram.
 
     Raises:
-        SiteAccessError: site inacessivel ou retornou erro.
+        SiteAccessError: site inacessivel (sem resposta / erro de rede).
         DirectoryError: diretorio nao pode ser criado/acessado.
     """
     ctx.iniciar_etapa("checks")
@@ -44,7 +44,16 @@ def verificar(settings: Settings, ctx: RunContext) -> bool:
 
 
 def _verificar_site(settings: Settings, ctx: RunContext) -> None:
-    """Verifica se o site HF Brasil responde HTTP 200."""
+    """Verifica se o site HF Brasil responde.
+
+    Desde 11/2026 o site esta atras de Cloudflare com managed challenge:
+    qualquer cliente sem JS (incluindo este urllib) recebe 403 com
+    'cf-mitigated: challenge'. Nao e indisponibilidade — e protecao anti-bot
+    que o Chrome resolve sozinho. Resposta 403 de Cloudflare portanto
+    significa 'site no ar' e NAO deve abortar a pipeline; continuamos com
+    warning (o teste real de acessibilidade e o propio Selenium). Falha
+    apenas se NAO houver resposta do servidor (rede/DNS/timeout).
+    """
     ctx.logger.info("Verificando site: %s", settings.site_url)
 
     req = Request(
@@ -55,20 +64,42 @@ def _verificar_site(settings: Settings, ctx: RunContext) -> None:
     try:
         with urlopen(req, timeout=10) as resp:
             status = resp.status
+            servidor = (resp.headers.get("Server") or "").lower()
             if status != 200:
-                raise SiteAccessError(
-                    f"Site retornou HTTP {status} (esperado 200): "
-                    f"{settings.site_url}"
-                )
+                _avaliar_resposta(status, servidor, ctx, settings)
+                return
             ctx.logger.info("  Site OK (HTTP %d)", status)
-    except URLError as exc:
+    except HTTPError as exc:
+        servidor = (exc.headers.get("Server") if exc.headers else "") or ""
+        _avaliar_resposta(exc.code, servidor.lower(), ctx, settings)
+    except (URLError, OSError) as exc:
+        motivo = getattr(exc, "reason", None) or exc
         raise SiteAccessError(
-            f"Nao foi possivel acessar {settings.site_url}: {exc.reason}"
+            f"Nao foi possivel acessar {settings.site_url}: {motivo}"
         ) from exc
-    except OSError as exc:
-        raise SiteAccessError(
-            f"Erro de rede ao acessar {settings.site_url}: {exc}"
-        ) from exc
+
+
+def _avaliar_resposta(
+    status: int, servidor: str, ctx: RunContext, settings: Settings
+) -> None:
+    """Classifica uma resposta HTTP do site em OK-tolerante ou falha.
+
+    403/503 de Cloudflare = challenge anti-bot (site no ar) -> warning e
+    segue. Outros erros HTTP -> SiteAccessError.
+    """
+    protegido_cf = servidor == "cloudflare" and status in (403, 503)
+    if protegido_cf:
+        ctx.logger.warning(
+            "  Site atras de Cloudflare com challenge anti-bot (HTTP %d) — "
+            "prosseguindo; o Selenium resolvera o desafio. Falha real so se "
+            "a extracao/timeout. Site: %s",
+            status,
+            settings.site_url,
+        )
+        return
+    raise SiteAccessError(
+        f"Site retornou HTTP {status} (esperado 200): {settings.site_url}"
+    )
 
 
 def _verificar_diretorios(settings: Settings, ctx: RunContext) -> None:

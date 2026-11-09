@@ -98,6 +98,12 @@ class Settings(BaseSettings):
     chrome_binary: str | None = None
     chromedriver_path: str | None = None
 
+    # Perfil persistente do Chrome ( Cookies, cf_clearance do Cloudflare,
+    # localStorage). Preenchido no container: uma vez resolvido o challenge,
+    # as execucoes seguintes entram "quentes" (cookie amarrado a IP+UA, ambos
+    # estaveis aqui). Deixe vazio p/ distribuir perfil descartavel.
+    chrome_profile_dir: str | None = None
+
     # comportamento
     verificar_site: bool = True
     dry_run: bool = False

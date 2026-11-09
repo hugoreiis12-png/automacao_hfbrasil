@@ -10,6 +10,7 @@ import logging
 import sys
 from datetime import datetime
 from enum import Enum
+from io import TextIOWrapper
 from pathlib import Path
 from uuid import uuid4, UUID
 
@@ -75,7 +76,10 @@ class RunContext:
             datefmt="%Y-%m-%d %H:%M:%S",
         )
 
-        # console
+        # console (forca UTF-8: no Windows cp1252 os glifos usados nos
+        # logs, ex: "->", disparavam UnicodeEncodeError no StreamHandler)
+        if isinstance(sys.stdout, TextIOWrapper):
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
         ch = logging.StreamHandler(sys.stdout)
         ch.setLevel(level)
         ch.setFormatter(fmt)

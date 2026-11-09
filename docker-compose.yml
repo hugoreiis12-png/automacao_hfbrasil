@@ -22,9 +22,14 @@ services:
       - PG_PASSWORD=${PG_PASSWORD:?defina a variavel PG_PASSWORD na stack do Portainer}
       # ── Pipeline ──
       - BASE_DIR=/app/dados
-      - ANO=2026
+      # ANO vem da data corrente (default do config.py). Fix ANO no compose
+      # congelava o dado no ano fixado quando o config mudava de ano.
       - PERIODICIDADE=Diario
-      - HEADLESS=true
+      # Chrome headed sob xvfb: headless e detectado pelo Cloudflare e
+      # reprova o challenge (verificado em producao em 2026-11-09).
+      - HEADLESS=false
+      # Perfil persistente do Chrome (cookies/cf_clearance) no volume.
+      - CHROME_PROFILE_DIR=/app/dados/chrome-profile
       - CANAL=console
       # RUN_ON_START=true executa o pipeline uma vez ao subir o container
       # (valide o deploy e depois volte para false).

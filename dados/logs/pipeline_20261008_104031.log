@@ -1,0 +1,78 @@
+[2026-10-08 10:40:31] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | hfbrasil-preco v0.1.0 — Pipeline ETL
+[2026-10-08 10:40:31] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Run ID: 200a25a0-cbd1-4f6f-a9f9-330be178589e
+[2026-10-08 10:40:31] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Produtos: ['ALFACE', 'TOMATE', 'CEBOLA']
+[2026-10-08 10:40:31] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Ano: 2026 | Regiao: Todos | Periodicidade: Diario
+[2026-10-08 10:40:31] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Dry-run: False | Headless: True
+[2026-10-08 10:40:31] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ==================================================
+[2026-10-08 10:40:31] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ETAPA 1/5 — Verificacoes pre-voo
+[2026-10-08 10:40:31] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ==================================================
+[2026-10-08 10:40:31] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Iniciando verificacoes pre-voo
+[2026-10-08 10:40:31] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Verificando site: https://www.hfbrasil.org.br/br/banco-de-dados-precos-medios-dos-hortifruticolas.aspx
+[2026-10-08 10:40:32] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Site OK (HTTP 200)
+[2026-10-08 10:40:32] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Diretorio xlsx: dados\xlsx (OK)
+[2026-10-08 10:40:32] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Diretorio csv: dados\csv (OK)
+[2026-10-08 10:40:32] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Diretorio logs: dados\logs (OK)
+[2026-10-08 10:40:32] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Todas as verificacoes pre-voo passaram
+[2026-10-08 10:40:32] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ==================================================
+[2026-10-08 10:40:32] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ETAPA 2/5 — Extracao (Selenium)
+[2026-10-08 10:40:32] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ==================================================
+[2026-10-08 10:40:34] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Extraindo: ALFACE (radio value=12)
+[2026-10-08 10:40:42] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Download concluido: C:\Users\JFC\Desktop\HF_AUTOMAÇAO\0031-hfbrasil-preco-agro\dados\xlsx\ALFACE_2026.xlsx
+[2026-10-08 10:40:42] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Extraindo: TOMATE (radio value=5)
+[2026-10-08 10:40:50] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Download concluido: C:\Users\JFC\Desktop\HF_AUTOMAÇAO\0031-hfbrasil-preco-agro\dados\xlsx\TOMATE_2026.xlsx
+[2026-10-08 10:40:50] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Extraindo: CEBOLA (radio value=2)
+[2026-10-08 10:41:23] WARNING  hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Tentativa 1/3 falhou para CEBOLA: Timeout ao preencher form para CEBOLA: Message: 
+
+[2026-10-08 10:41:28] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Extraindo: CEBOLA (radio value=2)
+[2026-10-08 10:41:37] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Download concluido: C:\Users\JFC\Desktop\HF_AUTOMAÇAO\0031-hfbrasil-preco-agro\dados\xlsx\CEBOLA_2026.xlsx
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ==================================================
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ETAPA 3/5 — Transformacao (XLS → CSV)
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ==================================================
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Transformando: ALFACE_2026.xlsx
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Produto detectado: ALFACE
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Linhas brutas: 471 | Colunas: ['Produto', 'Região', 'Dia', 'Mês', 'Ano', 'Moeda', 'Unidade', 'Preço']
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Linha(s)-residuo removida: 1
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   XLSX limpo salvo: ALFACE_2026.xlsx
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   CSV original: ALFACE_2026.csv (470 linhas)
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   CSV DB: ALFACE_2026_db.csv (470 linhas)
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Transformando: TOMATE_2026.xlsx
+[2026-10-08 10:41:39] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Produto detectado: TOMATE
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Linhas brutas: 3082 | Colunas: ['Produto', 'Região', 'Dia', 'Mês', 'Ano', 'Moeda', 'Unidade', 'Preço']
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Linha(s)-residuo removida: 1
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   XLSX limpo salvo: TOMATE_2026.xlsx
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   CSV original: TOMATE_2026.csv (3081 linhas)
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   CSV DB: TOMATE_2026_db.csv (3081 linhas)
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Transformando: CEBOLA_2026.xlsx
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Produto detectado: CEBOLA
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Linhas brutas: 799 | Colunas: ['Produto', 'Região', 'Dia', 'Mês', 'Ano', 'Moeda', 'Unidade', 'Preço']
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Linha(s)-residuo removida: 1
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Prefixo 'Cebola' aplicado a 798 linha(s) de produto
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   XLSX limpo salvo: CEBOLA_2026.xlsx
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   CSV original: CEBOLA_2026.csv (798 linhas)
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   CSV DB: CEBOLA_2026_db.csv (798 linhas)
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ==================================================
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ETAPA 4/5 — Qualidade (gates)
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ==================================================
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Validando: ALFACE_2026_db.csv
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Qualidade OK — 470 linhas, 0 erros
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Validando: TOMATE_2026_db.csv
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Qualidade OK — 3081 linhas, 0 erros
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Validando: CEBOLA_2026_db.csv
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Qualidade OK — 798 linhas, 0 erros
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Qualidade OK — todos os CSVs validados
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ==================================================
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ETAPA 5/5 — Carga no banco
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | ==================================================
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Carregando: ALFACE_2026_db.csv (ano=2026, 6 produto(s) distinto(s))
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Registros removidos: 470
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Registros inseridos: 470
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Carregando: TOMATE_2026_db.csv (ano=2026, 5 produto(s) distinto(s))
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Registros removidos: 3081
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Registros inseridos: 3081
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Carregando: CEBOLA_2026_db.csv (ano=2026, 16 produto(s) distinto(s))
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Registros removidos: 798
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e |   Registros inseridos: 798
+[2026-10-08 10:41:40] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Carga concluida: 4349 registros inseridos
+[2026-10-08 10:41:41] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Pipeline concluida com sucesso — 4349 registros
+[2026-10-08 10:41:41] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Notificacao suprimida (notificar_sucesso=False, todas etapas OK)
+[2026-10-08 10:41:41] INFO     hfbrasil.200a25a0-cbd1-4f6f-a9f9-330be178589e | Pipeline finalizada — etapas OK: 5, falhas: 0, duracao: 69.5s

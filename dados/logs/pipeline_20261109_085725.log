@@ -1,0 +1,49 @@
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | hfbrasil-preco v0.1.0 — Pipeline ETL
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | Run ID: b8c56349-b72f-4a03-b2df-83797a7784ac
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | Produtos: ['ALFACE', 'TOMATE', 'CEBOLA']
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | Ano: 2026 | Regiao: Todos | Periodicidade: Diario
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | Dry-run: False | Headless: False
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | ==================================================
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | ETAPA 1/5 — Verificacoes pre-voo
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | ==================================================
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | Iniciando verificacoes pre-voo
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | Verificando site: https://www.hfbrasil.org.br/br/banco-de-dados-precos-medios-dos-hortifruticolas.aspx
+[2026-11-09 08:57:25] WARNING  hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac |   Site atras de Cloudflare com challenge anti-bot (HTTP 403) — prosseguindo; o Selenium resolvera o desafio. Falha real so se a extracao/timeout. Site: https://www.hfbrasil.org.br/br/banco-de-dados-precos-medios-dos-hortifruticolas.aspx
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac |   Diretorio xlsx: dados\xlsx (OK)
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac |   Diretorio csv: dados\csv (OK)
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac |   Diretorio logs: dados\logs (OK)
+[2026-11-09 08:57:25] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | Todas as verificacoes pre-voo passaram
+[2026-11-09 08:57:26] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | ==================================================
+[2026-11-09 08:57:26] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | ETAPA 2/5 — Extracao (Selenium)
+[2026-11-09 08:57:26] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | ==================================================
+[2026-11-09 08:57:35] ERROR    hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | Etapa 'extract' falhou com erro inesperado: Message: session not created: cannot connect to chrome at 127.0.0.1:62084
+from session not created: This version of ChromeDriver only supports Chrome version 157
+Current browser version is 156.0.8078.81; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#sessionnotcreatedexception
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x5bbce3]
+	(No symbol) [0x4c0504]
+	(No symbol) [0x2bc670]
+	(No symbol) [0x2f9f72]
+	(No symbol) [0x2f8f69]
+	(No symbol) [0x2ef125]
+	(No symbol) [0x2eef46]
+	(No symbol) [0x338026]
+	(No symbol) [0x337807]
+	(No symbol) [0x32a806]
+	(No symbol) [0x2fcb6a]
+	(No symbol) [0x2fd9f4]
+	(No symbol) [0xa92ff4]
+	(No symbol) [0xaadb4b]
+	(No symbol) [0x719a42]
+	(No symbol) [0x721fe3]
+	(No symbol) [0x4cf1d8]
+	(No symbol) [0x4c9d48]
+	(No symbol) [0x4c9ef5]
+	(No symbol) [0x4b5ba7]
+	(No symbol) [0x76e85d49]
+	(No symbol) [0x778cc75b]
+	(No symbol) [0x778cc6e1]
+
+[2026-11-09 08:57:35] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | Notificacao suprimida (notificar_sucesso=False, todas etapas OK)
+[2026-11-09 08:57:35] INFO     hfbrasil.b8c56349-b72f-4a03-b2df-83797a7784ac | Pipeline finalizada — etapas OK: 1, falhas: 0, duracao: 9.3s

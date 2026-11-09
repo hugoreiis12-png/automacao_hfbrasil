@@ -10,8 +10,11 @@ Para cada produto definido em Settings.produtos:
 
 from __future__ import annotations
 
+import re
+import subprocess
 import time
 from pathlib import Path
+from typing import Any
 
 from selenium import webdriver
 from selenium.common import (
@@ -19,10 +22,8 @@ from selenium.common import (
     StaleElementReferenceException,
     TimeoutException,
 )
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
+from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select
 from selenium.webdriver.support.wait import WebDriverWait
@@ -32,6 +33,7 @@ from hfbrasil_preco.context import RunContext, StageStatus
 from hfbrasil_preco.errors import (
     DownloadError,
     DownloadTimeoutError,
+    ExtractError,
     FormFillError,
 )
 
@@ -51,6 +53,7 @@ def extrair(settings: Settings, ctx: RunContext) -> list[Path]:
 
     driver = _init_driver(settings)
     downloads: list[Path] = []
+    falhados: list[str] = []
 
     try:
         for produto_nome, produto_valor in settings.produtos.items():
@@ -59,6 +62,18 @@ def extrair(settings: Settings, ctx: RunContext) -> list[Path]:
             )
             if arquivo:
                 downloads.append(arquivo)
+            else:
+                falhados.append(produto_nome)
+
+        # Gate de completude: produto configurado sem download reprova a
+        # pipeline. Sem isso, uma falha parcial terminaria "bem" (exit 0)
+        # e o dado daquele produto congelaria sem alerta (P1).
+        if falhados:
+            ctx.finalizar_etapa("extract", StageStatus.FAILED)
+            raise ExtractError(
+                f"{len(falhados)} produto(s) sem download apos "
+                f"{settings.max_tentativas} tentativas: {', '.join(falhados)}"
+            )
     except Exception:
         ctx.finalizar_etapa("extract", StageStatus.FAILED)
         raise
@@ -73,19 +88,35 @@ def extrair(settings: Settings, ctx: RunContext) -> list[Path]:
 
 
 def _init_driver(settings: Settings) -> WebDriver:
-    """Configura Chrome com as opcoes da pipeline.
+    """Configura Chrome via undetected-chromedriver (contorno Cloudflare).
+
+    O site passou a exigir challenge Cloudflare (`cf-mitigated: challenge`):
+    Chrome vanilla — mesmo headed, sob Xvfb — nao passa; o uc remove os
+    rastros de automacao do driver e o managed challenge se resolve
+    sozinho em segundos (verificado em producao em 2026-11-09:
+    "Just a moment..." -> form renderizado).
 
     Dois modos de resolver o driver:
     - settings.chromedriver_path definido (Docker) -> usa o chromedriver do
-      sistema (apt), determinístico e sem acesso a rede em runtime.
-    - vazio (dev local) -> webdriver-manager baixa o driver compatível. O
-      import de webdriver_manager e feito aqui (lazy) de proposito: o modulo
-      de config chama load_dotenv() no import, o que injetaria o .env em
-      os.environ e faria variaveis PG_* vencerem o --env. Importando so
-      quando a extracao realmente roda, o Settings.load(--env) ja foi
-      construido e nao e afetado.
+      sistema (apt), determinístico e sem acesso a rede em runtime. O
+      version_main e derivado do proprio binario para casar com o chromium
+      do MESMO repo apt (uc, sem isso, baixaria o driver mais novo e daria
+      'This version of ChromeDriver only supports Chrome version N').
+    - vazio (dev local) -> uc baixa o driver compativel.
+
+    Import de undetected_chromedriver e feito aqui (lazy) de proposito: o
+    modulo de config chama load_dotenv() no import, o que injetaria o .env
+    em os.environ e faria variaveis PG_* vencerem o --env. Importando so
+    quando a extracao realmente roda, o Settings.load(--env) ja foi
+    construido e nao e afetado.
     """
-    chrome_options = Options()
+    from undetected_chromedriver import Chrome as UCChrome
+    from undetected_chromedriver import ChromeOptions as UCOptions
+
+    chrome_options = UCOptions()
+    # uc NAO suporta oficialmente headless (challenge volta a falhar): no
+    # container rode headed sob xvfb (crontab/entrypoint usam xvfb-run e
+    # HEADLESS=false no compose). --headless permanece p/ dev local.
     if settings.headless:
         chrome_options.add_argument("--headless=new")
     chrome_options.add_argument("--no-sandbox")
@@ -103,12 +134,70 @@ def _init_driver(settings: Settings) -> WebDriver:
     }
     chrome_options.add_experimental_option("prefs", prefs)
 
+    kwargs: dict[str, Any] = {"options": chrome_options}
     if settings.chromedriver_path:
-        service = Service(settings.chromedriver_path)
+        kwargs["driver_executable_path"] = settings.chromedriver_path
+        versao = _major_do_driver(settings.chromedriver_path)
+        if versao is not None:
+            kwargs["version_main"] = versao
     else:
-        from webdriver_manager.chrome import ChromeDriverManager
-        service = Service(ChromeDriverManager().install())
-    return webdriver.Chrome(service=service, options=chrome_options)
+        # Dev local: uc baixa o driver mais novo por default, que pode divergir
+        # da versao do Chrome instalado ('This version of ChromeDriver only
+        # supports Chrome version N'). Deriva o major do Chrome local e fixa.
+        versao_local = _major_do_chrome_local()
+        if versao_local is not None:
+            kwargs["version_main"] = versao_local
+    if settings.chrome_profile_dir:
+        # Perfil persistente: o cf_clearance do Cloudflare sobrevive entre as
+        # execucoes semanais (cookie amarrado a IP+UA — ambos estaveis aqui).
+        # Execucao unica e sequencial: sem risco de lock de perfil.
+        Path(settings.chrome_profile_dir).mkdir(parents=True, exist_ok=True)
+        kwargs["user_data_dir"] = settings.chrome_profile_dir
+    driver: WebDriver = UCChrome(**kwargs)
+    return driver
+
+
+def _major_do_driver(caminho: str) -> int | None:
+    """Deriva a versao major do chromedriver ('ChromeDriver 154.0...' -> 154).
+
+    None se nao conseguir detectar (uc entao resolve sozinho).
+    """
+    try:
+        saida = subprocess.run(
+            [caminho, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        match = re.match(r"\S*\s+(\d+)\.", saida.stdout)
+        return int(match.group(1)) if match else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _major_do_chrome_local() -> int | None:
+    """Versao major do Chrome instalado no host (dev local).
+
+    Windows: registro HKCU\\Software\\Google\\Chrome\\BLBeacon (fonte que o
+    proprio Chrome mantem para o updater). Retorna None se indisponivel
+    (uc entao decide sozinho).
+    """
+    import sys
+
+    if sys.platform != "win32":
+        return None
+    try:
+        import winreg
+
+        chave = winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER, r"Software\Google\Chrome\BLBeacon"
+        )
+        versao, _ = winreg.QueryValueEx(chave, "version")
+        winreg.CloseKey(chave)
+        match = re.match(r"(\d+)", str(versao))
+        return int(match.group(1)) if match else None
+    except OSError:
+        return None
 
 
 def _extrair_produto_com_retry(

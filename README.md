@@ -180,7 +180,8 @@ pytest tests/test_transform.py -v
 ## Tecnologias
 
 - **Python 3.12** — tipo estrito (mypy strict)
-- **Selenium** + webdriver-manager — automacao do navegador
+- **Selenium** + **undetected-chromedriver** — automacao do navegador
+  (contorno do challenge Cloudflare; headed sob Xvfb no Docker)
 - **pandas** + openpyxl — transformacao de dados
 - **psycopg2** — PostgreSQL (COPY bulk insert)
 - **pydantic** + pydantic-settings — configuracao tipada
@@ -243,11 +244,25 @@ A auditoria e nao-fatal: se a tabela faltar, o pipeline ainda carrega os dados
 
 ### Como o Chrome roda no container
 
-O `Dockerfile` instala `chromium` + `chromium-driver` do apt (versoes sempre
-compativeis). As variaveis `CHROME_BINARY` e `CHROMEDRIVER_PATH` (ja setadas
-na imagem) fazem o `extract.py` usar esses binarios diretamente, sem baixar
-driver em runtime. Em dev local essas variaveis ficam vazias e o
-`webdriver-manager` resolve o driver normalmente.
+Desde 11/2026 o site do HF Brasil esta atras de Cloudflare com challenge
+anti-bot (`cf-mitigated: challenge`): Chrome vanilla — mesmo headed — nao
+passa. A extracao usa **undetected-chromedriver**, que remove os rastros
+de automacao do driver e faz o challenge se resolver sozinho em segundos
+(verificado em producao em 2026-11-09).
+
+O Dockerfile instala `chromium` + `chromium-driver` + `xvfb` +
+`fonts-liberation`. O Chrome roda **headed** (janela real) em um display
+virtual (`xvfb-run -a`, declarado no `crontab` e no `entrypoint.sh`) porque
+modo headless e detectado pelo Cloudflare e reprova o challenge. As
+variaveis `CHROME_BINARY` / `CHROMEDRIVER_PATH` (setadas na imagem) fazem o
+extract usar o par chromium/chromedriver do apt diretamente, com
+`version_main` derivado do proprio driver — sem baixar nada em runtime.
+Em dev local essas variaveis ficam vazias e o uc comporta o download do
+driver automaticamente.
+
+O perfil do Chrome persiste no volume (`CHROME_PROFILE_DIR=/app/dados/
+chrome-profile`): o cookie `cf_clearance` resolvido sobrevive entre as
+execucoes semanais, amarrado ao IP+UA (ambos estaveis).
 
 ## Proximos passos
 

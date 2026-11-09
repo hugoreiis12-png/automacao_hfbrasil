@@ -1,0 +1,20 @@
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | hfbrasil-preco v0.1.0 — Pipeline ETL
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | Run ID: 256a491f-54de-41df-8fb4-929365d2eba3
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | Produtos: ['ALFACE', 'TOMATE', 'CEBOLA']
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | Ano: 2026 | Regiao: Todos | Periodicidade: Diario
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | Dry-run: True | Headless: True
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | ==================================================
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | ETAPA 1/5 — Verificacoes pre-voo
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | ==================================================
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | Iniciando verificacoes pre-voo
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 |   Diretorio xlsx: dados\xlsx (OK)
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 |   Diretorio csv: dados\csv (OK)
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 |   Diretorio logs: dados\logs (OK)
+[2026-10-08 10:40:18] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | Todas as verificacoes pre-voo passaram
+[2026-10-08 10:40:19] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | ==================================================
+[2026-10-08 10:40:19] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | ETAPA 2/5 — Extracao (Selenium)
+[2026-10-08 10:40:19] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | ==================================================
+[2026-10-08 10:40:19] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | [dry-run] Extracao simulado — nenhum download sera realizado
+[2026-10-08 10:40:19] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | [dry-run] Simulacao concluida — nenhum download/carga executado
+[2026-10-08 10:40:19] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | Notificacao suprimida (notificar_sucesso=False, todas etapas OK)
+[2026-10-08 10:40:19] INFO     hfbrasil.256a491f-54de-41df-8fb4-929365d2eba3 | Pipeline finalizada — etapas OK: 1, falhas: 0, duracao: 0.1s

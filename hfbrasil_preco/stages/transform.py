@@ -17,7 +17,7 @@ import pandas as pd
 
 from hfbrasil_preco.config import PREFIXOS_PRODUTO, Settings
 from hfbrasil_preco.context import RunContext, StageStatus
-from hfbrasil_preco.errors import ParseError
+from hfbrasil_preco.errors import ParseError, TransformError
 from hfbrasil_preco.model import (
     COLUNAS_DB,
     MAPA_ORIGEM,
@@ -74,23 +74,36 @@ def transformar(
         return []
 
     csvs_gerados: list[Path] = []
+    falhados: list[str] = []
 
     for path in xls_paths:
         try:
             csv_path = _transformar_arquivo(path, settings, ctx)
             if csv_path:
                 csvs_gerados.append(csv_path)
-        except ParseError:
-            ctx.logger.exception("Erro ao processar %s — pulando", path.name)
+        except ParseError as exc:
+            # Registro ruidoso, mas acumulamos: falha em qualquer arquivo
+            # configurado reprova a etapa (dado daquele produto nao pode
+            # faltar silenciosamente — P1).
+            ctx.logger.error("Erro ao processar %s: %s", path.name, exc)
+            falhados.append(path.name)
             continue
         except Exception:
             ctx.finalizar_etapa("transform", StageStatus.FAILED)
             raise
 
+    if falhados:
+        ctx.finalizar_etapa("transform", StageStatus.FAILED)
+        raise TransformError(
+            f"{len(falhados)} arquivo(s) falharam na transformacao: "
+            f"{', '.join(falhados)}"
+        )
+
     if csvs_gerados:
         ctx.finalizar_etapa("transform", StageStatus.PASSED)
     else:
         ctx.finalizar_etapa("transform", StageStatus.FAILED)
+        raise TransformError("Nenhum CSV gerado a partir dos XLS disponiveis")
 
     return csvs_gerados
 
