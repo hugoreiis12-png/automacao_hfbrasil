@@ -51,7 +51,16 @@ def extrair(settings: Settings, ctx: RunContext) -> list[Path]:
         ctx.finalizar_etapa("extract", StageStatus.SKIPPED)
         return []
 
-    driver = _init_driver(settings)
+    # driver em sentinela None: se a inicialização falhar (Xvfb/Chrome no
+    # container), a `finally` abaixo não tenta `driver.quit()` sobre None e a
+    # mensagem real da falha não é mascarada por um segundo erro.
+    driver: WebDriver | None = None
+    try:
+        driver = _init_driver(settings)
+    except Exception as exc:
+        ctx.finalizar_etapa("extract", StageStatus.FAILED)
+        raise ExtractError(f"Falha ao inicializar o driver Chrome (verifique "
+                           f"chromium/chromedriver e Xvfb no ambiente): {exc}") from exc
     downloads: list[Path] = []
     falhados: list[str] = []
 
@@ -81,7 +90,8 @@ def extrair(settings: Settings, ctx: RunContext) -> list[Path]:
         ctx.finalizar_etapa("extract", StageStatus.PASSED)
         return downloads
     finally:
-        driver.quit()
+        if driver is not None:
+            driver.quit()
 
 
 # ── helpers internos ──
