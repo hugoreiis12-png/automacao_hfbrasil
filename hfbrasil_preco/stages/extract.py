@@ -98,43 +98,52 @@ def extrair(settings: Settings, ctx: RunContext) -> list[Path]:
 
 
 def _init_driver(settings: Settings) -> WebDriver:
-    """Configura Chrome via undetected-chromedriver (contorno Cloudflare).
+    """Configura o Chrome para extracao, com contorno do Cloudflare.
 
-    O site passou a exigir challenge Cloudflare (`cf-mitigated: challenge`):
-    Chrome vanilla — mesmo headed, sob Xvfb — nao passa; o uc remove os
-    rastros de automacao do driver e o managed challenge se resolve
-    sozinho em segundos (verificado em producao em 2026-11-09:
-    "Just a moment..." -> form renderizado).
+    O site exige managed challenge Cloudflare (`cf-mitigated: challenge`):
+    Chrome vanilla — mesmo headed, sob Xvfb — nao passa (ficou "Just a
+    moment..." para sempre, verificado em producao 2026-11-10). O
+    undetected-chromedriver remove os rastros de automacao e o challenge se
+    resolve; em dev local (Windows) a pipeline roda 100% com ele.
 
-    Dois modos de resolver o driver:
-    - settings.chromedriver_path definido (Docker) -> usa o chromedriver do
-      sistema (apt), determinístico e sem acesso a rede em runtime. O
-      version_main e derivado do proprio binario para casar com o chromium
-      do MESMO repo apt (uc, sem isso, baixaria o driver mais novo e daria
-      'This version of ChromeDriver only supports Chrome version N').
-    - vazio (dev local) -> uc baixa o driver compativel.
+    Duas rotas, pela mesma ordem:
+      1. undetected-chromedriver (se o pacote estiver importavel):
+         - dev local: uc baixa o driver compativel (version_main do registro)
+         - container: driver_executable_path = chromedriver do apt (versao
+           casada com o chromium, ex.: 156.0.8078.79), sem download em runtime
+      2. Selenium puro + patch anti-detecção via CDP (fallback):
+         remove as flags de automacao que o Cloudflare checa (navigator.
+         webdriver, chrome.runtime, plugins, languages, permissions, WebGL
+         vendor), replica o essencial do uc. Usado se o uc falhar de subir.
 
-    Import de undetected_chromedriver e feito aqui (lazy) de proposito: o
-    modulo de config chama load_dotenv() no import, o que injetaria o .env
-    em os.environ e faria variaveis PG_* vencerem o --env. Importando so
-    quando a extracao realmente roda, o Settings.load(--env) ja foi
-    construido e nao e afetado.
+    Import de undetected_chromedriver e lazy de proposito: o modulo de config
+    chama load_dotenv() no import, o que injetaria o .env em os.environ e
+    faria variaveis PG_* vencerem o --env. Importando so quando a extracao
+    roda, o Settings.load(--env) ja foi construido e nao e afetado.
     """
-    # No container (chromedriver_path definido) usar Selenium puro — o
-    # undetected-chromedriver quebra em container Debian (patch de JS falha).
-    # Em dev local (sem chromedriver_path) usar uc pro Cloudflare.
+    chrome_options = _montar_options(settings)
+
     if settings.chromedriver_path:
-        from selenium.webdriver import ChromeOptions
-        chrome_options = ChromeOptions()
-        _uc_chrome = None
+        # Container: tenta uc com o chromedriver do apt (casado), cai para
+        # Selenium puro + patch CDP se o uc não estiver instalado/falhar.
+        driver = _uc_container(chrome_options, settings)
+        if driver is None:
+            driver = _selenium_puro(chrome_options, settings)
     else:
-        from undetected_chromedriver import Chrome as UCChrome
-        from undetected_chromedriver import ChromeOptions as UCOptions
-        chrome_options = UCOptions()
-        _uc_chrome = UCChrome
-    # uc NAO suporta oficialmente headless (challenge volta a falhar): no
-    # container rode headed sob xvfb (crontab/entrypoint usam xvfb-run e
-    # HEADLESS=false no compose). --headless permanece p/ dev local.
+        # Dev local: uc baixa o driver compatível; fallback Selenium puro.
+        driver = _uc_local(chrome_options, settings)
+        if driver is None:
+            driver = _selenium_puro(chrome_options, settings)
+    return driver
+
+
+def _montar_options(settings: Settings):
+    """ChromeOptions comuns as duas rotas (args, prefs, perfil persistente)."""
+    from selenium.webdriver import ChromeOptions
+    chrome_options = ChromeOptions()
+    # uc nao suporta oficialmente headless (challenge volta a falhar): no
+    # container rode headed sob xvfb (HEADLESS=false no compose). --headless
+    # permanece p/ dev local.
     if settings.headless:
         chrome_options.add_argument("--headless=new")
     chrome_options.add_argument("--no-sandbox")
@@ -155,29 +164,88 @@ def _init_driver(settings: Settings) -> WebDriver:
     if settings.chrome_profile_dir:
         # Perfil persistente: o cf_clearance do Cloudflare sobrevive entre as
         # execucoes semanais (cookie amarrado a IP+UA — ambos estaveis aqui).
-        # Execucao unica e sequencial: sem risco de lock de perfil.
-        # Limpar singleton do container anterior (persiste no volume).
+        # Limpar singleton do container anterior (persiste no volume): sem
+        # isso o Chrome acha que ja ha instancia ativa e nao inicia.
         _profile = Path(settings.chrome_profile_dir)
         _profile.mkdir(parents=True, exist_ok=True)
         for _lock in _profile.glob("Singleton*"):
             _lock.unlink(missing_ok=True)
         chrome_options.add_argument(f"--user-data-dir={settings.chrome_profile_dir}")
+    return chrome_options
 
-    if settings.chromedriver_path:
-        # Selenium puro no container: chromedriver do sistema (apt),
-        # perfil persistente no --user-data_dir.
-        from selenium import webdriver
-        from selenium.webdriver.chrome.service import Service
-        service = Service(executable_path=settings.chromedriver_path)
-        driver: WebDriver = webdriver.Chrome(service=service, options=chrome_options)
-    else:
-        # Dev local: uc baixa o driver compatível.
+
+def _uc_container(chrome_options, settings: Settings) -> WebDriver | None:
+    """uc com chromedriver do apt (container). None se indisponivel/falhar."""
+    try:
+        from undetected_chromedriver import Chrome as UCChrome
+    except ImportError:
+        return None
+    try:
+        return UCChrome(
+            driver_executable_path=settings.chromedriver_path,
+            options=chrome_options,
+        )
+    except Exception:
+        return None
+
+
+def _uc_local(chrome_options, settings: Settings) -> WebDriver | None:
+    """uc em dev local (baixa o driver compativel). None se falhar."""
+    try:
+        from undetected_chromedriver import Chrome as UCChrome
+    except ImportError:
+        return None
+    try:
         kwargs: dict[str, Any] = {"options": chrome_options}
         versao_local = _major_do_chrome_local()
         if versao_local is not None:
             kwargs["version_main"] = versao_local
-        driver = _uc_chrome(**kwargs)
+        return UCChrome(**kwargs)
+    except Exception:
+        return None
+
+
+def _selenium_puro(chrome_options, settings: Settings) -> WebDriver:
+    """Selenium puro (chromedriver do apt ou auto) + patch anti-detecção CDP."""
+    from selenium import webdriver
+    from selenium.webdriver.chrome.service import Service
+    service = Service(executable_path=settings.chromedriver_path)
+    driver: WebDriver = webdriver.Chrome(service=service, options=chrome_options)
+    _patch_anti_detecao(driver)
     return driver
+
+
+def _patch_anti_detecao(driver: WebDriver) -> None:
+    """Remove as flags de automacao que o Cloudflare checa (fallback ao uc).
+
+    Replica o essencial dos patches do undetected-chromedriver via CDP/JS:
+    navigator.webdriver=false, chrome.runtime presente, plugins/languages/
+    permissions/WebGL realistas, e PropertyDescriptor de webdriver nulo.
+    Se o uc estiver disponivel esta funcao nem e chamada.
+    """
+    try:
+        driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {
+            "source": (
+                "Object.defineProperty(navigator, 'webdriver', {get: () => undefined});"
+                "window.chrome = window.chrome || {};"
+                "window.chrome.runtime = window.chrome.runtime || {};"
+                "window.navigator.plugins = window.navigator.plugins || [1,2,3,4,5];"
+                "window.navigator.languages = window.navigator.languages || ['pt-BR','pt','en'];"
+                "Object.defineProperty(navigator, 'plugins', {get: () => [1,2,3,4,5]});"
+                "Object.defineProperty(navigator, 'languages', {get: () => ['pt-BR','pt','en']});"
+                "window.webkit = {persistStorage: () => {},}; if (window.chrome)"
+                " { window.chrome.app = {isInstalled: false} };"
+                "const g = WebGLRenderingContext.prototype;"
+                "const origGet = g.getParameter; g.getParameter = function(p){"
+                " if (p === 37445) return 'Google Inc. (NVIDIA)';"
+                " if (p === 37446) return 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 Direct3D)';"
+                " return origGet.apply(this, arguments); };"
+            )
+        })
+    except Exception:
+        # CDP/JS pode falhar se a session ainda nao estiver pronta; o uc e a
+        # rota principal — este e apenas fallback, entao falha aqui e silenciosa.
+        pass
 
 
 def _major_do_driver(caminho: str) -> int | None:
