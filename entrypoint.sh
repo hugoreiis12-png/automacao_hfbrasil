@@ -4,6 +4,11 @@ set -e
 mkdir -p /app/dados/logs /app/dados/xlsx /app/dados/csv
 touch /app/dados/logs/cron.log
 
+# Limpar lock do Chrome do container anterior (singleton persiste no volume).
+# Sem isso, o Chrome acha que já tem instância rodando e falha com
+# "DevToolsActivePort file doesn't exist".
+rm -f /app/dados/chrome-profile/Singleton* 2>/dev/null || true
+
 # Timezone: permite sobrescrever o TZ da imagem em runtime (env do compose).
 if [ -n "$TZ" ] && [ -f "/usr/share/zoneinfo/$TZ" ]; then
     ln -snf "/usr/share/zoneinfo/$TZ" /etc/localtime

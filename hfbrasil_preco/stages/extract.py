@@ -156,7 +156,11 @@ def _init_driver(settings: Settings) -> WebDriver:
         # Perfil persistente: o cf_clearance do Cloudflare sobrevive entre as
         # execucoes semanais (cookie amarrado a IP+UA — ambos estaveis aqui).
         # Execucao unica e sequencial: sem risco de lock de perfil.
-        Path(settings.chrome_profile_dir).mkdir(parents=True, exist_ok=True)
+        # Limpar singleton do container anterior (persiste no volume).
+        _profile = Path(settings.chrome_profile_dir)
+        _profile.mkdir(parents=True, exist_ok=True)
+        for _lock in _profile.glob("Singleton*"):
+            _lock.unlink(missing_ok=True)
         chrome_options.add_argument(f"--user-data-dir={settings.chrome_profile_dir}")
 
     if settings.chromedriver_path:
