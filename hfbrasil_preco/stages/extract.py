@@ -163,7 +163,8 @@ def _init_driver(settings: Settings) -> WebDriver:
         # Selenium puro no container: chromedriver do sistema (apt),
         # perfil persistente no --user-data_dir.
         from selenium import webdriver
-        service = webdriver.Service(executable_path=settings.chromedriver_path)
+        from selenium.webdriver.chrome.service import Service
+        service = Service(executable_path=settings.chromedriver_path)
         driver: WebDriver = webdriver.Chrome(service=service, options=chrome_options)
     else:
         # Dev local: uc baixa o driver compatível.
