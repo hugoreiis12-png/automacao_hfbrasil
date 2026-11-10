@@ -120,10 +120,18 @@ def _init_driver(settings: Settings) -> WebDriver:
     quando a extracao realmente roda, o Settings.load(--env) ja foi
     construido e nao e afetado.
     """
-    from undetected_chromedriver import Chrome as UCChrome
-    from undetected_chromedriver import ChromeOptions as UCOptions
-
-    chrome_options = UCOptions()
+    # No container (chromedriver_path definido) usar Selenium puro — o
+    # undetected-chromedriver quebra em container Debian (patch de JS falha).
+    # Em dev local (sem chromedriver_path) usar uc pro Cloudflare.
+    if settings.chromedriver_path:
+        from selenium.webdriver import ChromeOptions
+        chrome_options = ChromeOptions()
+        _uc_chrome = None
+    else:
+        from undetected_chromedriver import Chrome as UCChrome
+        from undetected_chromedriver import ChromeOptions as UCOptions
+        chrome_options = UCOptions()
+        _uc_chrome = UCChrome
     # uc NAO suporta oficialmente headless (challenge volta a falhar): no
     # container rode headed sob xvfb (crontab/entrypoint usam xvfb-run e
     # HEADLESS=false no compose). --headless permanece p/ dev local.
@@ -144,26 +152,26 @@ def _init_driver(settings: Settings) -> WebDriver:
     }
     chrome_options.add_experimental_option("prefs", prefs)
 
-    kwargs: dict[str, Any] = {"options": chrome_options}
-    if settings.chromedriver_path:
-        kwargs["driver_executable_path"] = settings.chromedriver_path
-        versao = _major_do_driver(settings.chromedriver_path)
-        if versao is not None:
-            kwargs["version_main"] = versao
-    else:
-        # Dev local: uc baixa o driver mais novo por default, que pode divergir
-        # da versao do Chrome instalado ('This version of ChromeDriver only
-        # supports Chrome version N'). Deriva o major do Chrome local e fixa.
-        versao_local = _major_do_chrome_local()
-        if versao_local is not None:
-            kwargs["version_main"] = versao_local
     if settings.chrome_profile_dir:
         # Perfil persistente: o cf_clearance do Cloudflare sobrevive entre as
         # execucoes semanais (cookie amarrado a IP+UA — ambos estaveis aqui).
         # Execucao unica e sequencial: sem risco de lock de perfil.
         Path(settings.chrome_profile_dir).mkdir(parents=True, exist_ok=True)
-        kwargs["user_data_dir"] = settings.chrome_profile_dir
-    driver: WebDriver = UCChrome(**kwargs)
+        chrome_options.add_argument(f"--user-data-dir={settings.chrome_profile_dir}")
+
+    if settings.chromedriver_path:
+        # Selenium puro no container: chromedriver do sistema (apt),
+        # perfil persistente no --user-data_dir.
+        from selenium import webdriver
+        service = webdriver.Service(executable_path=settings.chromedriver_path)
+        driver: WebDriver = webdriver.Chrome(service=service, options=chrome_options)
+    else:
+        # Dev local: uc baixa o driver compatível.
+        kwargs: dict[str, Any] = {"options": chrome_options}
+        versao_local = _major_do_chrome_local()
+        if versao_local is not None:
+            kwargs["version_main"] = versao_local
+        driver = _uc_chrome(**kwargs)
     return driver
 
 
