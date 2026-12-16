@@ -31,6 +31,9 @@ services:
       # Perfil persistente do Chrome (cookies/cf_clearance) no volume.
       - CHROME_PROFILE_DIR=/app/dados/chrome-profile
       - CANAL=console
+      # Timeout (s) dos comandos HTTP ao chromedriver (default do config.py
+      # e 300). Sobrescrevivel pela variavel DRIVER_TIMEOUT da stack.
+      - DRIVER_TIMEOUT=${DRIVER_TIMEOUT:-300}
       # RUN_ON_START=true executa o pipeline uma vez ao subir o container
       # (valide o deploy e depois volte para false).
       - RUN_ON_START=false

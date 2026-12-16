@@ -14,13 +14,14 @@ import re
 import subprocess
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from selenium import webdriver
 from selenium.common import (
     NoSuchElementException,
     StaleElementReferenceException,
     TimeoutException,
+    WebDriverException,
 )
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.common.by import By
@@ -66,7 +67,9 @@ def extrair(settings: Settings, ctx: RunContext) -> list[Path]:
 
     try:
         for produto_nome, produto_valor in settings.produtos.items():
-            arquivo = _extrair_produto_com_retry(
+            # Devolve tambem o driver vigente: em retry ele e recriado
+            # (sessao morta/travada nao se recupera na mesma sessao).
+            arquivo, driver = _extrair_produto_com_retry(
                 driver, settings, ctx, produto_nome, produto_valor
             )
             if arquivo:
@@ -91,7 +94,13 @@ def extrair(settings: Settings, ctx: RunContext) -> list[Path]:
         return downloads
     finally:
         if driver is not None:
-            driver.quit()
+            try:
+                driver.quit()
+            except Exception:
+                # Best-effort: driver morto (Chrome travado/crash sob Xvfb)
+                # levanta no quit(); sem este guard, o erro mascararia o
+                # resultado real da extracao.
+                pass
 
 
 # ── helpers internos ──
@@ -137,7 +146,7 @@ def _init_driver(settings: Settings) -> WebDriver:
     return driver
 
 
-def _montar_options(settings: Settings):
+def _montar_options(settings: Settings) -> Any:
     """ChromeOptions comuns as duas rotas (args, prefs, perfil persistente)."""
     from selenium.webdriver import ChromeOptions
     chrome_options = ChromeOptions()
@@ -174,22 +183,43 @@ def _montar_options(settings: Settings):
     return chrome_options
 
 
-def _uc_container(chrome_options, settings: Settings) -> WebDriver | None:
+def _aplicar_driver_timeout(driver: WebDriver, settings: Settings) -> None:
+    """Aplica driver_timeout ao executor HTTP do Selenium (best-effort).
+
+    O timeout padrao do urllib3 (120s — teto que estourou no
+    ReadTimeoutError de driver.get() em producao) e lido de
+    _client_config.timeout a cada comando (RemoteConnection._request). Nenhuma rota aceita esse valor na
+    construcao de forma estavel entre versoes: o uc.Chrome o ignora e o
+    webdriver.Chrome atual nem o expoe na assinatura. Mutar o config ja
+    construido funciona nas tres rotas; se uma versao futura mudar o
+    atributo, seguimos com o padrao em vez de derrubar a extracao.
+    """
+    try:
+        client_config = getattr(driver.command_executor, "_client_config", None)
+        if client_config is not None:
+            client_config.timeout = settings.driver_timeout
+    except Exception:
+        pass
+
+
+def _uc_container(chrome_options: Any, settings: Settings) -> WebDriver | None:
     """uc com chromedriver do apt (container). None se indisponivel/falhar."""
     try:
         from undetected_chromedriver import Chrome as UCChrome
     except ImportError:
         return None
     try:
-        return UCChrome(
+        driver = UCChrome(
             driver_executable_path=settings.chromedriver_path,
             options=chrome_options,
         )
+        _aplicar_driver_timeout(driver, settings)
+        return cast(WebDriver, driver)
     except Exception:
         return None
 
 
-def _uc_local(chrome_options, settings: Settings) -> WebDriver | None:
+def _uc_local(chrome_options: Any, settings: Settings) -> WebDriver | None:
     """uc em dev local (baixa o driver compativel). None se falhar."""
     try:
         from undetected_chromedriver import Chrome as UCChrome
@@ -200,17 +230,20 @@ def _uc_local(chrome_options, settings: Settings) -> WebDriver | None:
         versao_local = _major_do_chrome_local()
         if versao_local is not None:
             kwargs["version_main"] = versao_local
-        return UCChrome(**kwargs)
+        driver = UCChrome(**kwargs)
+        _aplicar_driver_timeout(driver, settings)
+        return cast(WebDriver, driver)
     except Exception:
         return None
 
 
-def _selenium_puro(chrome_options, settings: Settings) -> WebDriver:
+def _selenium_puro(chrome_options: Any, settings: Settings) -> WebDriver:
     """Selenium puro (chromedriver do apt ou auto) + patch anti-detecção CDP."""
     from selenium import webdriver
     from selenium.webdriver.chrome.service import Service
     service = Service(executable_path=settings.chromedriver_path)
     driver: WebDriver = webdriver.Chrome(service=service, options=chrome_options)
+    _aplicar_driver_timeout(driver, settings)
     _patch_anti_detecao(driver)
     return driver
 
@@ -297,12 +330,22 @@ def _extrair_produto_com_retry(
     ctx: RunContext,
     produto_nome: str,
     produto_valor: int,
-) -> Path | None:
-    """Tenta extrair um produto com retry e backoff."""
+) -> tuple[Path | None, WebDriver]:
+    """Tenta extrair um produto com retry e backoff.
+
+    Retorna (arquivo, driver): a cada retry o driver e RECRIADO. As
+    falhas cobertas incluem sessao morta (Chrome travado/crash sob Xvfb
+    -> ReadTimeoutError/WebDriverException no chromedriver): repetir na
+    mesma sessao so repete o erro — o retry antigo, que reusava o driver,
+    nao recuperava o crash de 2026-12-14. O perfil do Chrome e persistente
+    em disco, entao o cf_clearance sobrevive a recriacao.
+    """
     for tentativa in range(1, settings.max_tentativas + 1):
         try:
-            return _extrair_produto(driver, settings, ctx, produto_nome, produto_valor)
-        except (FormFillError, DownloadError, DownloadTimeoutError) as exc:
+            arquivo = _extrair_produto(driver, settings, ctx, produto_nome, produto_valor)
+            return arquivo, driver
+        except (FormFillError, DownloadError, DownloadTimeoutError,
+                WebDriverException) as exc:
             ctx.logger.warning(
                 "Tentativa %d/%d falhou para %s: %s",
                 tentativa,
@@ -310,14 +353,32 @@ def _extrair_produto_com_retry(
                 produto_nome,
                 exc,
             )
-            if tentativa < settings.max_tentativas:
-                time.sleep(settings.backoff_s)
-            else:
+            if tentativa >= settings.max_tentativas:
                 ctx.logger.error(
                     "Produto %s esgotou tentativas — pulando", produto_nome
                 )
-                return None
-    return None
+                return None, driver
+            time.sleep(settings.backoff_s)
+            driver = _recriar_driver(driver, settings)
+    return None, driver
+
+
+def _recriar_driver(driver: WebDriver, settings: Settings) -> WebDriver:
+    """Encerra (best-effort) o driver atual e sobe um novo.
+
+    quit() em driver morto levanta — ignorado de proposito. Falha ao subir
+    o novo driver vira ExtractError, com a causa raiz preservada.
+    """
+    try:
+        driver.quit()
+    except Exception:
+        pass
+    try:
+        return _init_driver(settings)
+    except Exception as exc:
+        raise ExtractError(
+            f"Falha ao recriar o driver Chrome apos erro de extracao: {exc}"
+        ) from exc
 
 
 def _extrair_produto(
@@ -330,7 +391,15 @@ def _extrair_produto(
     """Extrai um unico produto: preenche formulario e baixa XLS."""
     ctx.logger.info("Extraindo: %s (radio value=%s)", produto_nome, produto_valor)
 
-    driver.get(settings.site_url)
+    try:
+        driver.get(settings.site_url)
+    except Exception as exc:
+        # driver.get() nao passa pelo WebDriverWait: sem este wrap, um
+        # ReadTimeoutError (urllib3) ou WebDriverException do chromedriver
+        # escaparia do retry e abortaria a pipeline no primeiro produto.
+        raise FormFillError(
+            f"Falha ao carregar {settings.site_url} para {produto_nome}: {exc}"
+        ) from exc
     wait: WebDriverWait[WebDriver] = WebDriverWait(driver, settings.postback_timeout)
 
     try:

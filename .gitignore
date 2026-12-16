@@ -17,6 +17,7 @@ venv/
 # Dados gerados pela pipeline
 dados/xlsx/
 dados/csv/
+dados/logs/
 
 # Configuracao local (contem senhas)
 .env

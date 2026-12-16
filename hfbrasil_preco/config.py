@@ -104,6 +104,12 @@ class Settings(BaseSettings):
     # estaveis aqui). Deixe vazio p/ distribuir perfil descartavel.
     chrome_profile_dir: str | None = None
 
+    # Timeout (s) do HTTP do Selenium para comandos ao chromedriver. O
+    # padrão do urllib3 é 120s: com o Chrome travado (hang/OOM sob Xvfb),
+    # driver.get() só falharia 2 min depois. 300s dá margem para o site
+    # responder devagar (Cloudflare) sem esperar o timeout padrão.
+    driver_timeout: int = 300
+
     # comportamento
     verificar_site: bool = True
     dry_run: bool = False

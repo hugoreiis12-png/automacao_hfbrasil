@@ -172,8 +172,10 @@ def _executar_etapa(
         return False
     except Exception as exc:
         ctx.logger.error("Etapa '%s' falhou com erro inesperado: %s", nome, exc)
-        audit.registrar(ctx, settings, nome, "failed",
-                        erro=type(exc)(str(exc)))
+        # Passa a excecao crua: type(exc)(str(exc)) quebra para classes
+        # (ex: urllib3.exceptions.RequestError) cujo __init__ exige mais
+        # argumentos — o TypeError resultante mascarava a falha real.
+        audit.registrar(ctx, settings, nome, "failed", erro=exc)
         return False
 
 
