@@ -30,3 +30,8 @@ secrets/*
 # IDE
 .vscode/
 .idea/
+.esteira/runs/
+.esteira/tmp/
+.esteira/hooks/
+.esteira/heals/
+.esteira/backups/

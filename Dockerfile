@@ -25,26 +25,34 @@ ENV PYTHONUNBUFFERED=1 \
 # Retry no apt (3 tentativas): o install e uma transacao unica
 # (chromium+chromium-driver casados na mesma versao) e falha transitoria
 # de mirror/DNS/FETCH no build (exit 100) nao deve derrubar o deploy.
-# Esgotadas as tentativas, o build quebra aqui com o erro do apt no log.
-RUN apt_ok=0; \
+# Limpa listas entre tentativas (lista parcial corrompe a proxima). Se
+# falhar nas 3, aborta com mensagem clara (o motivo real do apt fica nas
+# linhas ACIMA desta no log do build).
+RUN set -eu; \
+    apt_ok=0; \
     for i in 1 2 3; do \
-        if apt-get update && apt-get install -y --no-install-recommends \
-            chromium \
-            chromium-driver \
-            cron \
-            tzdata \
-            xvfb \
-            xauth \
-            fonts-liberation; then \
+        find /var/lib/apt/lists -maxdepth 1 -type f -delete; \
+        if apt-get update \
+            && apt-get install -y --no-install-recommends --fix-missing \
+                chromium \
+                chromium-driver \
+                cron \
+                tzdata \
+                xvfb \
+                xauth \
+                fonts-liberation; then \
             apt_ok=1; break; \
         fi; \
-        echo "apt-get falhou (tentativa $i/3) — aguardando e tentando de novo..." >&2; \
-        sleep 10; \
+        echo "apt-get falhou (tentativa $i/3) — aguardando 15s para tentar de novo..." >&2; \
+        sleep 15; \
     done; \
-    [ "$apt_ok" = "1" ] \
-    && ln -snf "/usr/share/zoneinfo/${TZ}" /etc/localtime \
+    if [ "$apt_ok" != "1" ]; then \
+        echo "ERRO: apt-get falhou nas 3 tentativas. Veja as linhas acima para a causa real (DNS/mirror sem rede, pacote ausente, etc.)." >&2; \
+        exit 1; \
+    fi; \
+    ln -snf "/usr/share/zoneinfo/${TZ}" /etc/localtime \
     && echo "${TZ}" > /etc/timezone \
-    && rm -rf /var/lib/apt/lists/*
+    && find /var/lib/apt/lists -maxdepth 1 -type f -delete
 
 WORKDIR /app
 

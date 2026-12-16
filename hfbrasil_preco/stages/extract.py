@@ -143,6 +143,7 @@ def _init_driver(settings: Settings) -> WebDriver:
         driver = _uc_local(chrome_options, settings)
         if driver is None:
             driver = _selenium_puro(chrome_options, settings)
+    _configurar_diretorio_download(driver, settings)
     return driver
 
 
@@ -200,6 +201,27 @@ def _aplicar_driver_timeout(driver: WebDriver, settings: Settings) -> None:
             client_config.timeout = settings.driver_timeout
     except Exception:
         pass
+
+
+def _configurar_diretorio_download(driver: WebDriver, settings: Settings) -> None:
+    """Forca o Chrome a usar a pasta monitorada pelo pipeline via CDP."""
+    destino = str(settings.xlsx_dir.resolve())
+    try:
+        driver.execute_cdp_cmd(
+            "Browser.setDownloadBehavior",
+            {"behavior": "allow", "downloadPath": destino},
+        )
+    except Exception:
+        try:
+            driver.execute_cdp_cmd(
+                "Page.setDownloadBehavior",
+                {"behavior": "allow", "downloadPath": destino},
+            )
+        except Exception as exc:
+            raise ExtractError(
+                f"Nao foi possivel configurar a pasta de download do Chrome "
+                f"({destino}): {exc}"
+            ) from exc
 
 
 def _uc_container(chrome_options: Any, settings: Settings) -> WebDriver | None:
@@ -419,6 +441,10 @@ def _extrair_produto(
         _clicar_filtrar(driver, wait)
 
         # 6. Clicar em "Exportar para Excel" (dispara o download do XLS)
+        # Tirar a foto ANTES do clique: com rede/cache rapidos, o arquivo pode
+        # terminar antes de _aguardar_download iniciar e seria confundido com
+        # um XLS antigo.
+        estado_download = _estado_download(settings)
         _clicar_exportar(driver, wait)
 
     except TimeoutException as exc:
@@ -427,7 +453,7 @@ def _extrair_produto(
         ) from exc
 
     # 7. Aguardar download
-    arquivo = _aguardar_download(settings, ctx, produto_nome)
+    arquivo = _aguardar_download(settings, ctx, produto_nome, estado_download)
     ctx.logger.info("Download concluido: %s", arquivo)
     return arquivo
 
@@ -519,30 +545,54 @@ def _clicar_exportar(driver: WebDriver, wait: WebDriverWait[WebDriver]) -> None:
 
 
 def _aguardar_download(
-    settings: Settings, ctx: RunContext, produto_nome: str
+    settings: Settings,
+    ctx: RunContext,
+    produto_nome: str,
+    estado_inicial: dict[str, tuple[int, int]] | None = None,
 ) -> Path:
-    """Monitora o diretorio de download ate um novo XLS aparecer.
+    """Monitora ate um XLS novo ou atualizado terminar de gravar.
 
-    Retorna o caminho absoluto do arquivo baixado.
+    Detecta nomes novos e sobrescrita/atualizacao de nomes ja existentes.
+    Aguarda tamanho estavel e o desaparecimento do marcador .crdownload.
     """
     xlsx_dir = settings.xlsx_dir.resolve()
-    antes = {p.name for p in xlsx_dir.glob("*.xlsx")}
+    antes = estado_inicial if estado_inicial is not None else _estado_download(settings)
+    candidato: Path | None = None
+    tamanho_anterior = -1
+    leituras_estaveis = 0
 
     fim = time.time() + settings.download_timeout
     while time.time() < fim:
         time.sleep(1)
-        novos = [
-            p for p in xlsx_dir.glob("*.xlsx")
-            if p.name not in antes and p.stat().st_size > 0
+        atuais = sorted(
+            (p for ext in ("*.xlsx", "*.xls") for p in xlsx_dir.glob(ext)),
+            key=lambda p: p.stat().st_mtime_ns,
+            reverse=True,
+        )
+        alterados = [
+            p for p in atuais
+            if (p.stat().st_mtime_ns, p.stat().st_size) != antes.get(p.name)
+            and p.stat().st_size > 0
         ]
-        if len(novos) >= 1:
-            arquivo = novos[0]
-            if arquivo.stat().st_size < 1024:
+        if not alterados:
+            continue
+
+        atual = alterados[0]
+        tamanho = atual.stat().st_size
+        if candidato == atual and tamanho == tamanho_anterior:
+            leituras_estaveis += 1
+        else:
+            candidato = atual
+            tamanho_anterior = tamanho
+            leituras_estaveis = 0
+
+        parcial = atual.with_name(atual.name + ".crdownload")
+        if not parcial.exists() and leituras_estaveis >= 2:
+            if tamanho < 1024:
                 raise DownloadError(
-                    f"Arquivo corrompido / muito pequeno: {arquivo.name} "
-                    f"({arquivo.stat().st_size} bytes)"
+                    f"Arquivo corrompido / muito pequeno: {atual.name} ({tamanho} bytes)"
                 )
-            return _renomear_arquivo(arquivo, settings, produto_nome)
+            return _renomear_arquivo(atual, settings, produto_nome)
 
     raise DownloadTimeoutError(
         f"Timeout de {settings.download_timeout}s aguardando XLS "
@@ -550,11 +600,27 @@ def _aguardar_download(
     )
 
 
+def _estado_download(settings: Settings) -> dict[str, tuple[int, int]]:
+    """Retorna (mtime_ns, tamanho) por nome antes de iniciar um download."""
+    estado: dict[str, tuple[int, int]] = {}
+    for padrao in ("*.xlsx", "*.xls"):
+        for path in settings.xlsx_dir.glob(padrao):
+            try:
+                stat = path.stat()
+                estado[path.name] = (stat.st_mtime_ns, stat.st_size)
+            except OSError:
+                # Arquivo sendo removido/substituido durante a leitura.
+                continue
+    return estado
+
+
 def _renomear_arquivo(
     arquivo: Path, settings: Settings, produto_nome: str
 ) -> Path:
     """Renomeia o XLS baixado para um nome padrao (com retry no Windows)."""
     novo_nome = settings.xlsx_dir / f"{produto_nome}_{settings.ano}.xlsx"
+    if arquivo.resolve() == novo_nome.resolve():
+        return novo_nome.resolve()
     for tentativa in range(5):
         try:
             if novo_nome.exists():
