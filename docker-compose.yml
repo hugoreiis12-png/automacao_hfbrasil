@@ -1,46 +1,47 @@
+# hfbrasil-preco — stack para o Portainer (Stacks > Add stack > Repository).
+# Segredos e ajustes por ambiente vao em "Environment variables" da stack no
+# Portainer (nao vao para o git). Os defaults abaixo valem para o servidor atual.
 services:
   hfbrasil-preco:
     build: .
     image: hfbrasil-preco:latest
-    # A imagem e construida localmente (build acima), nunca baixada de um
-    # registro. 'build' faz o Compose SEMPRE construir no deploy e NAO tentar
-    # dar pull — sem isso o "Pull and redeploy" do Portainer falha com
-    # "pull access denied for hfbrasil-preco" (a imagem nao existe em registro).
+    # Constroi a imagem a cada deploy: ela nao existe em registry, entao um pull
+    # falharia com "pull access denied". O cache de camadas acelera o rebuild.
     pull_policy: build
     container_name: hfbrasil-preco
+    # tini como PID 1: docker stop encerra na hora (sem esperar o timeout de 10s)
+    # e recolhe processos orfaos do Chromium/Xvfb.
+    init: true
     environment:
-      # ── Fuso (o agendamento de segunda 07:00 segue este TZ) ──
-      - TZ=America/Sao_Paulo
-      # ── Banco (prefixo PG_) — SEM a senha aqui ──
-      - PG_HOST=192.168.0.250
-      - PG_PORT=5432
-      - PG_DBNAME=FABRICA
-      - PG_USER=postgres
-      - PG_SCHEMA=hfbrasil_preco
-      # Senha: definida como variavel de ambiente da STACK no Portainer
-      # (nao vai para o git). Local dev le do .env automaticamente.
+      # ── Banco (PG_*): host/porta/usuario podem ser trocados na stack ──
+      - PG_HOST=${PG_HOST:-192.168.0.250}
+      - PG_PORT=${PG_PORT:-5432}
+      - PG_DBNAME=${PG_DBNAME:-FABRICA}
+      - PG_USER=${PG_USER:-postgres}
+      - PG_SCHEMA=${PG_SCHEMA:-hfbrasil_preco}
+      # Senha obrigatoria: definida como variavel da STACK no Portainer.
       - PG_PASSWORD=${PG_PASSWORD:?defina a variavel PG_PASSWORD na stack do Portainer}
       # ── Pipeline ──
-      - BASE_DIR=/app/dados
-      # ANO vem da data corrente (default do config.py). Fix ANO no compose
-      # congelava o dado no ano fixado quando o config mudava de ano.
+      # ANO vem da data corrente (default do config.py): nao fixar aqui.
       - PERIODICIDADE=Diario
-      # Chrome headed sob xvfb: headless e detectado pelo Cloudflare e
-      # reprova o challenge (verificado em producao em 2026-11-09).
+      # Chrome headed sob Xvfb: headless e barrado pelo Cloudflare.
       - HEADLESS=false
-      # Perfil persistente do Chrome (cookies/cf_clearance) no volume.
       - CHROME_PROFILE_DIR=/app/dados/chrome-profile
       - CANAL=console
-      # Timeout (s) dos comandos HTTP ao chromedriver (default do config.py
-      # e 300). Sobrescrevivel pela variavel DRIVER_TIMEOUT da stack.
       - DRIVER_TIMEOUT=${DRIVER_TIMEOUT:-300}
-      # RUN_ON_START=true executa o pipeline uma vez ao subir o container
-      # (valide o deploy e depois volte para false).
-      - RUN_ON_START=false
+      # RUN_ON_START=true (na stack do Portainer) roda o pipeline ao subir o
+      # container, para validar o deploy. Depois volte para false.
+      - RUN_ON_START=${RUN_ON_START:-false}
     volumes:
-      # Persiste XLSX/CSV/logs entre reinicios e recriacoes do container.
+      # XLSX, CSV, logs e perfil do Chrome (cf_clearance) sobrevivem a recriacoes.
       - hfbrasil_dados:/app/dados
     restart: unless-stopped
+    # Limita o log do Docker: sem isso o json-file cresce sem teto no host.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   hfbrasil_dados:

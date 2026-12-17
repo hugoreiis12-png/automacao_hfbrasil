@@ -1,16 +1,8 @@
-# hfbrasil-preco — pipeline ETL semanal
-# Executa toda segunda-feira as 07:00 (fuso do container: America/Sao_Paulo).
+# hfbrasil-preco — pipeline ETL semanal: toda segunda 07:00 (fuso do container).
+# Campos: minuto hora dia-do-mes mes dia-da-semana (1 = segunda).
 #
-# Campos: minuto hora dia-do-mes mes dia-da-semana (1 = segunda)
-#
-# O job carrega o ambiente do container (. /app/container_env.sh) porque o cron
-# NAO herda as variaveis do processo do container — sem isso, PG_HOST/PG_USER e
-# afins nao chegariam ao pipeline. O entrypoint gera esse arquivo no start.
-#
-# PATH: o cron roda com PATH minimo (/usr/bin:/bin) e NAO inclui /usr/local/bin,
-# onde o pip instala o console script hfbrasil-preco. Sem esta linha o job falha
-# com "hfbrasil-preco: not found". Declaramos o PATH explicitamente aqui.
-PATH=/usr/local/bin:/usr/bin:/bin
-# xvfb-run: display virtual para o Chrome HEADED (headless reprova o
-# challenge do Cloudflare). -a escolhe display livre.
-0 7 * * 1 . /app/container_env.sh; cd /app && xvfb-run -a hfbrasil-preco >> /app/dados/logs/cron.log 2>&1
+# O cron nao herda PATH nem variaveis do container: o PATH abaixo inclui o venv
+# (onde esta o console script hfbrasil-preco) e as variaveis vem de
+# /app/container_env.sh, carregado pelo run_pipeline.sh.
+PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin
+0 7 * * 1 /app/run_pipeline.sh >> /app/dados/logs/cron.log 2>&1

@@ -197,12 +197,11 @@ A imagem roda o pipeline **1x por semana, toda segunda-feira as 07:00**
 # Build local
 docker build -t hfbrasil-preco:latest .
 
-# Subir via compose (ajuste as variaveis no docker-compose.yml antes)
+# Subir via compose (PG_HOST, PG_USER, ... podem ser sobrescritos por variavel)
 docker compose up -d
 
-# Validar o deploy sem esperar segunda: executa o pipeline uma vez no start
-#   defina RUN_ON_START=true no docker-compose.yml, suba, confira os logs,
-#   depois volte para false.
+# Validar o deploy sem esperar segunda: defina RUN_ON_START=true (variavel da
+#   stack no Portainer ou no shell), suba, confira os logs e volte para false.
 docker compose logs -f
 ```
 
@@ -252,7 +251,7 @@ de automacao do driver e faz o challenge se resolver sozinho em segundos
 
 O Dockerfile instala `chromium` + `chromium-driver` + `xvfb` +
 `fonts-liberation`. O Chrome roda **headed** (janela real) em um display
-virtual (`xvfb-run -a`, declarado no `crontab` e no `entrypoint.sh`) porque
+virtual (`xvfb-run -a`, declarado no `run_pipeline.sh`) porque
 modo headless e detectado pelo Cloudflare e reprova o challenge. As
 variaveis `CHROME_BINARY` / `CHROMEDRIVER_PATH` (setadas na imagem) fazem o
 extract usar o par chromium/chromedriver do apt diretamente, com

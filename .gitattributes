@@ -1,0 +1,7 @@
+# Arquivos lidos pelo Linux dentro do container: sempre LF. Um CRLF quebra o
+# shebang (#!/bin/sh) e o cron, mesmo com core.autocrlf=true no Windows.
+*.sh           text eol=lf
+crontab        text eol=lf
+Dockerfile     text eol=lf
+*.yml          text eol=lf
+.dockerignore  text eol=lf
